@@ -2,30 +2,53 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0F172A" />
   <title>Zero-Word Medication Plan</title>
   <style>
     :root {
       --bg: #F1F5F9;
       --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
       --text: #0F172A;
-      --muted: #64748B;
-      --border: #E2E8F0;
-      --green: #16A34A;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --border-soft: #E2E8F0;
+      --primary: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --green: #15803D;
+      --green-bright: #16A34A;
+      --green-soft: #DCFCE7;
+      --amber: #D97706;
       --radius: 22px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --focus-ring: 0 0 0 4px rgba(37, 99, 235, 0.35);
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    .slot-btn,
+    .speaker-btn,
+    .taken-btn {
       user-select: none;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    label:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
     }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
       background: #0F172A;
       color: var(--text);
       display: flex;
@@ -33,17 +56,17 @@
       min-height: 100dvh;
     }
 
-    /* Mobile App Shell */
+    /* Responsive App Shell: Mobile-first, scales cleanly to Tablet & Desktop */
     .app-shell {
       width: 100%;
-      max-width: 480px;
+      max-width: 1024px;
       min-height: 100dvh;
       background: var(--bg);
       position: relative;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 48px rgba(0, 0, 0, 0.35);
     }
 
     .hidden { display: none !important; }
@@ -51,110 +74,410 @@
     /* ================= SETUP / CAREGIVER VIEW ================= */
     .setup-header {
       background: var(--surface);
-      padding: 18px 20px 14px;
-      border-bottom: 1px solid var(--border);
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--border-soft);
       position: sticky;
       top: 0;
       z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .setup-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563EB, #0D9488);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
     }
 
     .setup-header h1 {
       margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
     }
 
     .setup-header p {
-      margin: 4px 0 0;
-      font-size: 0.85rem;
+      margin: 3px 0 0;
+      font-size: 0.86rem;
       color: var(--muted);
     }
 
-    .setup-body {
-      padding: 16px;
-      flex: 1;
-      padding-bottom: 104px;
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
+    .ghost-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ghost-btn:hover { background: #E2E8F0; }
+
+    .setup-body {
+      padding: 18px 16px 112px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .setup-body {
+        padding: 24px 28px 118px;
+      }
+    }
+
+    .setup-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 760px) {
+      .setup-top-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+    }
+
+    .lang-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lang-chip {
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-chip:hover { border-color: #60A5FA; background: var(--primary-soft); }
+
+    .lang-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+    }
+
+    .lang-select-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lang-select-wrap label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .lang-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .lang-hint {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Upload Panel */
     .upload-box {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: var(--surface);
+      background: var(--surface-soft);
       border: 2px dashed #94A3B8;
-      border-radius: var(--radius);
-      padding: 28px 16px;
+      border-radius: 18px;
+      padding: 22px 16px;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      min-height: 170px;
     }
 
-    .upload-box:active { background: #F8FAFC; border-color: #2563EB; }
+    .upload-box:hover,
+    .upload-box.dragover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .upload-box:active { transform: scale(0.99); }
 
     .upload-btn {
-      background: #2563EB;
+      background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 14px;
       padding: 12px 20px;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.24);
+    }
+
+    .upload-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .upload-extra-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rx-preview-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .rx-preview-chip img {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
     }
 
     .loading-pill {
-      margin-top: 16px;
-      background: #EFF6FF;
-      color: #1D4ED8;
-      border-radius: 14px;
-      padding: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #BFDBFE;
+      border-radius: 16px;
+      padding: 16px;
       text-align: center;
-      font-weight: 600;
-      font-size: 0.92rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid #BFDBFE;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .setup-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 760px) {
+      .setup-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .setup-card {
       background: var(--surface);
-      border-radius: 18px;
-      padding: 14px;
-      margin-top: 14px;
-      border-left: 6px solid #2563EB;
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid var(--border-soft);
+      border-left: 7px solid #2563EB;
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .setup-card-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
     }
 
     .setup-card-title {
-      font-weight: 700;
-      font-size: 1rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      line-height: 1.3;
     }
 
     .setup-card-meta {
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       color: var(--muted);
-      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
     }
 
+    .meta-pill {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .remove-card-btn {
+      border: none;
+      background: #FEF2F2;
+      color: #DC2626;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .remove-card-btn:hover { background: #FEE2E2; }
+
+    .spoken-edit-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spoken-edit-box textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+      min-height: 58px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .spoken-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn:hover { background: #F1F5F9; }
+    .mini-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
     .strip-upload-row {
-      margin-top: 12px;
       display: flex;
       align-items: center;
       gap: 12px;
+      margin-top: auto;
     }
 
     .strip-thumb {
       width: 64px;
       height: 64px;
-      border-radius: 12px;
-      object-fit: cover;
-      background: #F1F5F9;
+      border-radius: 14px;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -167,25 +490,29 @@
 
     .strip-btn {
       flex: 1;
-      background: #F1F5F9;
-      border: 1px solid #CBD5E1;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      padding: 11px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
       color: var(--text);
       text-align: center;
       cursor: pointer;
     }
 
-    /* Floating Green Checkmark to Enter Patient Mode */
+    .strip-btn:hover { background: #E2E8F0; }
+
+    /* Floating Green Enter Patient Mode Bar */
     .enter-patient-bar {
       position: fixed;
       bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
       width: 100%;
-      max-width: 480px;
+      max-width: 1024px;
       padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
-      background: linear-gradient(to top, var(--bg) 75%, transparent);
+      background: linear-gradient(to top, var(--bg) 78%, transparent);
       display: flex;
       justify-content: center;
       z-index: 30;
@@ -193,65 +520,130 @@
 
     .enter-patient-btn {
       width: 100%;
+      max-width: 520px;
       height: 64px;
       border: none;
       border-radius: 20px;
-      background: var(--green);
+      background: var(--green-bright);
       color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 25px rgba(22, 163, 74, 0.35);
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.36);
       cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
+    .enter-patient-btn:hover { background: var(--green); }
     .enter-patient-btn:active { transform: scale(0.98); }
 
     /* ================= ZERO-WORD PATIENT VIEW ================= */
     .patient-topbar {
       background: var(--surface);
-      padding: 12px 10px;
-      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      border-bottom: 2px solid var(--border-soft);
       position: sticky;
       top: 0;
       z-index: 30;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .patient-topbar-row {
+      display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .slot-tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      gap: 8px;
       flex: 1;
     }
 
     .slot-btn {
-      height: 54px;
-      border-radius: 16px;
-      border: 2px solid transparent;
-      background: #F1F5F9;
+      min-height: 62px;
+      border-radius: 18px;
+      border: 2.5px solid var(--border-soft);
+      background: var(--surface-soft);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 4px;
+      padding: 6px 4px;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
     .slot-btn.active {
       background: #0F172A;
       border-color: #0F172A;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+    }
+
+    .slot-btn[data-slot="morning"].active { background: #9A3412; border-color: #9A3412; }
+    .slot-btn[data-slot="afternoon"].active { background: #B45309; border-color: #B45309; }
+    .slot-btn[data-slot="evening"].active { background: #6B21A8; border-color: #6B21A8; }
+    .slot-btn[data-slot="night"].active { background: #1E1B4B; border-color: #1E1B4B; }
+
+    .slot-pips {
+      display: flex;
+      gap: 3px;
+      min-height: 7px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      max-width: 44px;
+    }
+
+    .slot-pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .slot-btn.active .slot-pip {
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+    }
+
+    /* Giant Play-All Bar for Illiterate Users */
+    .play-all-btn {
+      width: 100%;
+      min-height: 58px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #1D4ED8, #2563EB);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .play-all-btn:active { transform: scale(0.985); }
+
+    .play-all-btn.playing {
+      background: linear-gradient(135deg, #15803D, #16A34A);
+      animation: activePulse 0.85s infinite;
     }
 
     /* 2-Second Long-Press Lock Button */
     .lock-btn {
-      width: 46px;
-      height: 54px;
-      border-radius: 16px;
-      border: none;
+      width: 56px;
+      height: 62px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
       background: #E2E8F0;
       display: flex;
       align-items: center;
@@ -265,7 +657,7 @@
     .lock-progress {
       position: absolute;
       inset: 0;
-      background: rgba(37, 99, 235, 0.35);
+      background: rgba(29, 78, 216, 0.45);
       transform: scaleY(0);
       transform-origin: bottom;
       transition: transform 0s linear;
@@ -278,40 +670,111 @@
 
     .patient-cards {
       padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      padding-bottom: 36px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding-bottom: 42px;
+    }
+
+    @media (min-width: 720px) {
+      .patient-cards {
+        padding: 24px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 22px;
+      }
     }
 
     .med-card {
       background: var(--surface);
-      border-radius: 26px;
-      border: 4px solid #2563EB;
+      border-radius: 28px;
+      border: 5px solid #2563EB;
       overflow: hidden;
       box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .med-card.speaking-now {
+      transform: scale(1.015);
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.35), var(--shadow);
+    }
+
+    .med-card.taken {
+      opacity: 0.68;
+      filter: saturate(0.75);
     }
 
     .med-card-band {
-      height: 14px;
+      height: 16px;
       width: 100%;
+      position: relative;
+    }
+
+    .sos-badge {
+      position: absolute;
+      top: 26px;
+      left: 14px;
+      z-index: 5;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #FFF1F2;
+      border: 3px solid #E11D48;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25);
+    }
+
+    .taken-stamp {
+      position: absolute;
+      top: 26px;
+      right: 14px;
+      z-index: 5;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--green-bright);
+      border: 3px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
     }
 
     .med-photo-wrap {
       width: 100%;
-      height: 190px;
+      height: 200px;
       background: #F8FAFC;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--border-soft);
+      position: relative;
+      cursor: pointer;
     }
 
     .med-photo-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .med-visual-row {
@@ -323,50 +786,65 @@
 
     .visual-box {
       background: #F8FAFC;
-      border: 2px solid #E2E8F0;
-      border-radius: 18px;
-      min-height: 76px;
+      border: 2.5px solid #CBD5E1;
+      border-radius: 20px;
+      min-height: 88px;
       padding: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
       gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
 
-    /* Duration Dots (Zero numbers!) */
+    .visual-box:active { transform: scale(0.97); }
+
+    /* Duration Dots grouped by 7 (1 week per row, zero digits) */
     .duration-dots {
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px 12px;
+    }
+
+    .duration-week-row {
+      display: flex;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 7px;
-      padding: 6px 16px 12px;
+      gap: 8px;
     }
 
     .dur-dot {
-      width: 12px;
-      height: 12px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
-      opacity: 0.85;
+      opacity: 0.9;
     }
 
-    /* Giant Pulsing Speaker Button */
-    .speaker-wrap {
+    /* Giant Accessible Card Action Bar: Speaker + Taken Toggle */
+    .card-actions-wrap {
       padding: 6px 16px 18px;
+      display: grid;
+      grid-template-columns: 1fr 82px;
+      gap: 12px;
+      margin-top: auto;
     }
 
     .speaker-btn {
       width: 100%;
-      height: 74px;
+      height: 78px;
       border: none;
-      border-radius: 20px;
+      border-radius: 22px;
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 12px;
       cursor: pointer;
       position: relative;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
       animation: gentlePulse 2.4s infinite;
     }
 
@@ -374,14 +852,92 @@
       animation: activePulse 0.75s infinite;
     }
 
+    .taken-btn {
+      height: 78px;
+      border-radius: 22px;
+      border: 3px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .taken-btn.checked {
+      background: var(--green-bright);
+      border-color: var(--green);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+    }
+
+    .empty-slot-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 48px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
     @keyframes gentlePulse {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.018); }
+      50% { transform: scale(1.016); }
     }
 
     @keyframes activePulse {
       0%, 100% { transform: scale(1); filter: brightness(1); }
-      50% { transform: scale(1.04); filter: brightness(1.15); }
+      50% { transform: scale(1.035); filter: brightness(1.12); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .speaker-btn,
+      .speaker-btn.playing,
+      .play-all-btn.playing,
+      .spinner {
+        animation: none;
+      }
+    }
+
+    /* ================= FULLSCREEN PHOTO LIGHTBOX ================= */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox-backdrop img {
+      max-width: 100%;
+      max-height: 85dvh;
+      border-radius: 20px;
+      object-fit: contain;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
 
     /* ================= HIDDEN CAREGIVER / JUDGE DRAWER ================= */
@@ -397,11 +953,11 @@
 
     .drawer {
       width: 100%;
-      max-width: 480px;
-      max-height: 82dvh;
+      max-width: 640px;
+      max-height: 84dvh;
       background: var(--surface);
       border-radius: 24px 24px 0 0;
-      padding: 20px;
+      padding: 22px;
       overflow-y: auto;
     }
 
@@ -409,35 +965,40 @@
       display: flex;
       gap: 10px;
       margin-bottom: 16px;
+      flex-wrap: wrap;
     }
 
     .drawer-btn {
       flex: 1;
+      min-width: 120px;
       padding: 12px;
       border-radius: 12px;
       border: none;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .drawer-btn.primary { background: #2563EB; color: #fff; }
+    .drawer-btn.primary { background: var(--primary); color: #fff; }
     .drawer-btn.secondary { background: #E2E8F0; color: var(--text); }
+    .drawer-btn.danger { background: #FEE2E2; color: #B91C1C; }
 
     .verify-item {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
       margin-bottom: 10px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
+      background: var(--surface-soft);
     }
 
     .verify-item code {
       display: block;
-      background: #F1F5F9;
-      padding: 6px 8px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      padding: 7px 10px;
       border-radius: 8px;
-      margin: 6px 0;
-      font-size: 0.8rem;
+      margin: 8px 0;
+      font-size: 0.82rem;
     }
   </style>
 </head>
@@ -445,34 +1006,72 @@
   <div class="app-shell">
     <!-- ==================== 1. SETUP / CAREGIVER VIEW ==================== -->
     <section id="setupView">
-      <div class="setup-header">
-        <h1>Caregiver Setup</h1>
-        <p>Upload prescription photo, attach strip photos, then lock into Patient Mode.</p>
-      </div>
+      <header class="setup-header">
+        <div class="setup-title-wrap">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M9 12l2 2 4-4"/>
+              <rect x="3" y="4" width="14" height="16" rx="3"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Zero-Word Medication Plan</h1>
+            <p>Choose spoken language, scan prescription, attach strip photos, then enter Patient Mode.</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="clearPlanBtn" class="ghost-btn hidden" type="button">Clear Plan</button>
+        </div>
+      </header>
 
       <div class="setup-body">
-        <label class="upload-box" for="rxInput">
-          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          <span class="upload-btn">Upload Prescription Photo</span>
-          <input id="rxInput" type="file" accept="image/*" capture="environment" class="hidden" />
-        </label>
+        <div class="setup-top-grid">
+          <!-- Step 1: Language Selection -->
+          <div class="panel">
+            <div class="step-label"><span class="step-num">1</span> Patient Spoken Language</div>
+            <div id="langQuickChips" class="lang-chips" role="group" aria-label="Popular languages"></div>
+            <div class="lang-select-wrap">
+              <label for="langSelect">All Indian &amp; International Languages (ElevenLabs)</label>
+              <select id="langSelect" class="lang-select"></select>
+            </div>
+            <div id="langHint" class="lang-hint">Voice instructions will be generated in Tamil (தமிழ்).</div>
+          </div>
 
-        <div id="loadingBanner" class="loading-pill hidden">
-          Analyzing prescription & generating Tamil audio...
+          <!-- Step 2: Prescription Upload -->
+          <div class="panel">
+            <div class="step-label"><span class="step-num">2</span> Prescription Photo</div>
+            <label id="uploadBox" class="upload-box" for="rxInput" tabindex="0">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <span class="upload-btn">Upload or Take Prescription Photo</span>
+              <span class="upload-sub">Tap to use camera or drop an image file here</span>
+              <input id="rxInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <div class="upload-extra-row">
+              <div id="rxPreviewChip" class="rx-preview-chip hidden"></div>
+              <button id="sampleRxBtn" type="button" class="ghost-btn">Try Sample Prescription</button>
+            </div>
+          </div>
         </div>
 
-        <div id="setupCards"></div>
+        <div id="loadingBanner" class="loading-pill hidden" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <span id="loadingText">Analyzing prescription &amp; generating audio...</span>
+        </div>
+
+        <div id="setupCards" class="setup-cards-grid"></div>
       </div>
 
       <div id="enterPatientBar" class="enter-patient-bar hidden">
-        <button id="enterPatientBtn" class="enter-patient-btn" aria-label="Enter Patient Mode">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <button id="enterPatientBtn" class="enter-patient-btn" type="button" aria-label="Enter Zero-Word Patient Mode">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
+          <span>Open Patient Mode</span>
         </button>
       </div>
     </section>
@@ -480,47 +1079,66 @@
     <!-- ==================== 2. ZERO-WORD PATIENT VIEW ==================== -->
     <section id="patientView" class="hidden">
       <div class="patient-topbar">
-        <div class="slot-tabs" id="slotTabs">
-          <!-- ALL -->
-          <button class="slot-btn active" data-slot="all" aria-label="All">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>
-              <rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
-            </svg>
-          </button>
-          <!-- MORNING (Sunrise) -->
-          <button class="slot-btn" data-slot="morning" aria-label="Morning">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round">
-              <path d="M12 2v4M4.93 10.93l1.41 1.41M2 18h20M19.07 10.93l-1.41 1.41M6 18a6 6 0 0 1 12 0"/>
-            </svg>
-          </button>
-          <!-- AFTERNOON (High Sun) -->
-          <button class="slot-btn" data-slot="afternoon" aria-label="Afternoon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="#F59E0B" stroke="#D97706" stroke-width="2" stroke-linecap="round">
-              <circle cx="12" cy="12" r="4"/>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-            </svg>
-          </button>
-          <!-- EVENING (Sunset) -->
-          <button class="slot-btn" data-slot="evening" aria-label="Evening">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9333EA" stroke-width="2.2" stroke-linecap="round">
-              <path d="M12 10V4M9 7l3 3 3-3M2 18h20M6 18a6 6 0 0 1 12 0"/>
-            </svg>
-          </button>
-          <!-- NIGHT (Moon) -->
-          <button class="slot-btn" data-slot="night" aria-label="Night">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="#4F46E5" stroke="#4F46E5" stroke-width="2">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        <div class="patient-topbar-row">
+          <div class="slot-tabs" id="slotTabs">
+            <!-- ALL -->
+            <button class="slot-btn active" data-slot="all" aria-label="All medicines" aria-pressed="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>
+                <rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
+              </svg>
+              <div class="slot-pips" data-pips="all"></div>
+            </button>
+            <!-- MORNING (Sunrise) -->
+            <button class="slot-btn" data-slot="morning" aria-label="Morning medicines" aria-pressed="false">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.3" stroke-linecap="round">
+                <path d="M12 2v4M4.93 10.93l1.41 1.41M2 18h20M19.07 10.93l-1.41 1.41M6 18a6 6 0 0 1 12 0"/>
+              </svg>
+              <div class="slot-pips" data-pips="morning"></div>
+            </button>
+            <!-- AFTERNOON (High Sun) -->
+            <button class="slot-btn" data-slot="afternoon" aria-label="Afternoon medicines" aria-pressed="false">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#F59E0B" stroke="#D97706" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+              </svg>
+              <div class="slot-pips" data-pips="afternoon"></div>
+            </button>
+            <!-- EVENING (Sunset) -->
+            <button class="slot-btn" data-slot="evening" aria-label="Evening medicines" aria-pressed="false">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9333EA" stroke-width="2.3" stroke-linecap="round">
+                <path d="M12 10V4M9 7l3 3 3-3M2 18h20M6 18a6 6 0 0 1 12 0"/>
+              </svg>
+              <div class="slot-pips" data-pips="evening"></div>
+            </button>
+            <!-- NIGHT (Moon) -->
+            <button class="slot-btn" data-slot="night" aria-label="Night medicines" aria-pressed="false">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#4F46E5" stroke="#4F46E5" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+              <div class="slot-pips" data-pips="night"></div>
+            </button>
+          </div>
+
+          <!-- 2-Second Long-Press Lock Button -->
+          <button id="lockBtn" class="lock-btn" type="button" aria-label="Hold 2 seconds for caregiver settings">
+            <div class="lock-progress"></div>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.3" style="position:relative;z-index:2;">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
           </button>
         </div>
 
-        <!-- 2-Second Long-Press Lock Button -->
-        <button id="lockBtn" class="lock-btn" aria-label="Hold 2 seconds to unlock">
-          <div class="lock-progress"></div>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2" style="position:relative;z-index:2;">
-            <rect x="3" y="11" width="18" height="11" rx="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        <!-- Giant Play-All Button (Icon-only for zero-word clarity) -->
+        <button id="playAllBtn" class="play-all-btn" type="button" aria-label="Listen to all medicines in this time slot">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FFFFFF"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFFFF">
+            <polygon points="5 3 19 12 5 21 5 3"/>
           </svg>
         </button>
       </div>
@@ -528,13 +1146,24 @@
       <div id="patientCards" class="patient-cards"></div>
     </section>
 
-    <!-- ==================== 3. HIDDEN DOCTOR / JUDGE DRAWER ==================== -->
-    <div id="verifyDrawer" class="drawer-backdrop hidden">
+    <!-- ==================== 3. FULLSCREEN PHOTO LIGHTBOX ==================== -->
+    <div id="photoLightbox" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="Enlarged medicine photo">
+      <button id="closeLightboxBtn" class="lightbox-close" type="button" aria-label="Close photo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+      <img id="lightboxImg" src="" alt="Medicine strip" />
+    </div>
+
+    <!-- ==================== 4. HIDDEN DOCTOR / CAREGIVER DRAWER ==================== -->
+    <div id="verifyDrawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Caregiver and doctor verification">
       <div class="drawer">
-        <h2 style="margin:0 0 12px;font-size:1.1rem;">Doctor / Judge Verification</h2>
+        <h2 style="margin:0 0 12px;font-size:1.15rem;">Caregiver &amp; Doctor Verification</h2>
         <div class="drawer-actions">
-          <button id="backToSetupBtn" class="drawer-btn primary">Return to Setup</button>
-          <button id="closeDrawerBtn" class="drawer-btn secondary">Close</button>
+          <button id="backToSetupBtn" class="drawer-btn primary" type="button">Return to Setup</button>
+          <button id="resetTakenBtn" class="drawer-btn danger" type="button">Reset Taken Marks</button>
+          <button id="closeDrawerBtn" class="drawer-btn secondary" type="button">Close</button>
         </div>
         <div id="verifyList"></div>
       </div>
@@ -542,148 +1171,574 @@
   </div>
 
   <script>
+    const FALLBACK_LANGUAGES = [
+      { code: "ta", name: "Tamil", native_name: "தமிழ்", group: "indian" },
+      { code: "hi", name: "Hindi", native_name: "हिन्दी", group: "indian" },
+      { code: "te", name: "Telugu", native_name: "తెలుగు", group: "indian" },
+      { code: "kn", name: "Kannada", native_name: "ಕನ್ನಡ", group: "indian" },
+      { code: "ml", name: "Malayalam", native_name: "മലയാളം", group: "indian" },
+      { code: "bn", name: "Bengali", native_name: "বাংলা", group: "indian" },
+      { code: "mr", name: "Marathi", native_name: "मराठी", group: "indian" },
+      { code: "gu", name: "Gujarati", native_name: "ગુજરાતી", group: "indian" },
+      { code: "pa", name: "Punjabi", native_name: "ਪੰਜਾਬੀ", group: "indian" },
+      { code: "ur", name: "Urdu", native_name: "اردو", group: "indian" },
+      { code: "as", name: "Assamese", native_name: "অসমীয়া", group: "indian" },
+      { code: "en", name: "English", native_name: "English", group: "international" },
+      { code: "es", name: "Spanish", native_name: "Español", group: "international" },
+      { code: "fr", name: "French", native_name: "Français", group: "international" },
+      { code: "ar", name: "Arabic", native_name: "العربية", group: "international" },
+      { code: "zh", name: "Mandarin Chinese", native_name: "中文", group: "international" },
+      { code: "pt", name: "Portuguese", native_name: "Português", group: "international" },
+      { code: "de", name: "German", native_name: "Deutsch", group: "international" },
+      { code: "ja", name: "Japanese", native_name: "日本語", group: "international" },
+      { code: "ko", name: "Korean", native_name: "한국어", group: "international" },
+      { code: "it", name: "Italian", native_name: "Italiano", group: "international" },
+      { code: "ru", name: "Russian", native_name: "Русский", group: "international" },
+      { code: "id", name: "Indonesian", native_name: "Bahasa Indonesia", group: "international" },
+      { code: "ms", name: "Malay", native_name: "Bahasa Melayu", group: "international" },
+      { code: "tr", name: "Turkish", native_name: "Türkçe", group: "international" },
+      { code: "vi", name: "Vietnamese", native_name: "Tiếng Việt", group: "international" },
+    ];
+    const QUICK_LANG_CODES = ["ta", "hi", "te", "kn", "ml", "bn", "mr", "en"];
+
+    const STORAGE_PLAN_KEY = "careplan_meds_v2";
+    const STORAGE_LANG_KEY = "careplan_lang_v2";
+    const STORAGE_TAKEN_KEY = "careplan_taken_v2";
+
+    let languages = FALLBACK_LANGUAGES;
+    let selectedLanguage = localStorage.getItem(STORAGE_LANG_KEY) || "ta";
     let medications = [];
+    let takenMap = {};
     let activeSlot = "all";
     let currentAudio = null;
     let activeSpeakerBtn = null;
+    let playAllActive = false;
 
     const setupView = document.getElementById("setupView");
     const patientView = document.getElementById("patientView");
+    const langQuickChips = document.getElementById("langQuickChips");
+    const langSelect = document.getElementById("langSelect");
+    const langHint = document.getElementById("langHint");
+    const uploadBox = document.getElementById("uploadBox");
     const rxInput = document.getElementById("rxInput");
+    const rxPreviewChip = document.getElementById("rxPreviewChip");
+    const sampleRxBtn = document.getElementById("sampleRxBtn");
+    const clearPlanBtn = document.getElementById("clearPlanBtn");
     const loadingBanner = document.getElementById("loadingBanner");
+    const loadingText = document.getElementById("loadingText");
     const setupCards = document.getElementById("setupCards");
     const enterPatientBar = document.getElementById("enterPatientBar");
     const enterPatientBtn = document.getElementById("enterPatientBtn");
     const patientCards = document.getElementById("patientCards");
+    const playAllBtn = document.getElementById("playAllBtn");
     const verifyDrawer = document.getElementById("verifyDrawer");
     const verifyList = document.getElementById("verifyList");
+    const photoLightbox = document.getElementById("photoLightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
 
-    /* ---------------- 1. PRESCRIPTION UPLOAD ---------------- */
-    rxInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadSavedState() {
+      try {
+        const savedTaken = JSON.parse(localStorage.getItem(STORAGE_TAKEN_KEY) || "{}");
+        if (savedTaken.date === getTodayDateKey() && savedTaken.items) {
+          takenMap = savedTaken.items;
+        } else {
+          takenMap = {};
+        }
+        const savedMeds = JSON.parse(localStorage.getItem(STORAGE_PLAN_KEY) || "[]");
+        if (Array.isArray(savedMeds) && savedMeds.length > 0) {
+          medications = savedMeds;
+          renderSetupCards();
+          enterPatientBar.classList.remove("hidden");
+          clearPlanBtn.classList.remove("hidden");
+        }
+      } catch {
+        medications = [];
+        takenMap = {};
+      }
+    }
+
+    function persistPlan() {
+      try {
+        localStorage.setItem(STORAGE_PLAN_KEY, JSON.stringify(medications));
+      } catch {}
+    }
+
+    function persistTaken() {
+      try {
+        localStorage.setItem(STORAGE_TAKEN_KEY, JSON.stringify({
+          date: getTodayDateKey(),
+          items: takenMap,
+        }));
+      } catch {}
+    }
+
+    /* ---------------- 1. LANGUAGE MANAGEMENT ---------------- */
+    async function initLanguages() {
+      try {
+        const res = await fetch("/api/languages");
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.languages) && data.languages.length > 0) {
+            languages = data.languages;
+          }
+        }
+      } catch {}
+
+      if (!languages.some(l => l.code === selectedLanguage)) {
+        selectedLanguage = "ta";
+      }
+
+      renderLanguageControls();
+    }
+
+    function getSelectedLanguageObj() {
+      return languages.find(l => l.code === selectedLanguage) || languages[0];
+    }
+
+    function renderLanguageControls() {
+      const indian = languages.filter(l => l.group === "indian");
+      const intl = languages.filter(l => l.group !== "indian");
+
+      langSelect.innerHTML = `
+        <optgroup label="Indian Languages">
+          ${indian.map(l => `<option value="${l.code}">${escapeHtml(l.name)} — ${escapeHtml(l.native_name)}</option>`).join("")}
+        </optgroup>
+        <optgroup label="International Languages">
+          ${intl.map(l => `<option value="${l.code}">${escapeHtml(l.name)} — ${escapeHtml(l.native_name)}</option>`).join("")}
+        </optgroup>
+      `;
+      langSelect.value = selectedLanguage;
+
+      langQuickChips.innerHTML = QUICK_LANG_CODES
+        .map(code => languages.find(l => l.code === code))
+        .filter(Boolean)
+        .map(l => `
+          <button type="button" class="lang-chip ${l.code === selectedLanguage ? "active" : ""}" data-lang="${l.code}">
+            ${escapeHtml(l.native_name)}
+          </button>
+        `).join("");
+
+      langQuickChips.querySelectorAll(".lang-chip").forEach(btn => {
+        btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+      });
+
+      const current = getSelectedLanguageObj();
+      langHint.textContent = `Voice instructions will be generated in ${current.name} (${current.native_name}).`;
+    }
+
+    function setLanguage(code) {
+      selectedLanguage = code;
+      localStorage.setItem(STORAGE_LANG_KEY, code);
+      renderLanguageControls();
+    }
+
+    langSelect.addEventListener("change", (e) => setLanguage(e.target.value));
+
+    /* ---------------- 2. PRESCRIPTION UPLOAD & ANALYSIS ---------------- */
+    async function runAnalysisRequest(endpoint, formData) {
+      const lang = getSelectedLanguageObj();
+      loadingText.textContent = `Analyzing prescription & generating ${lang.name} (${lang.native_name}) audio...`;
       loadingBanner.classList.remove("hidden");
       setupCards.innerHTML = "";
       enterPatientBar.classList.add("hidden");
 
-      const formData = new FormData();
-      formData.append("file", file);
-
       try {
-        const res = await fetch("/api/analyze", { method: "POST", body: formData });
-        if (!res.ok) throw new Error("Analysis failed");
+        const res = await fetch(endpoint, { method: "POST", body: formData });
+        if (!res.ok) {
+          let detail = "Analysis failed";
+          try {
+            const errJson = await res.json();
+            detail = errJson.detail || detail;
+          } catch {}
+          throw new Error(detail);
+        }
         medications = await res.json();
+        takenMap = {};
+        persistPlan();
+        persistTaken();
         renderSetupCards();
-        if (medications.length > 0) enterPatientBar.classList.remove("hidden");
+        if (medications.length > 0) {
+          enterPatientBar.classList.remove("hidden");
+          clearPlanBtn.classList.remove("hidden");
+        } else {
+          setupCards.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">No home medications were detected in that image. Please try a clearer photo.</div>`;
+        }
       } catch (err) {
         alert("Could not analyze prescription: " + err.message);
       } finally {
         loadingBanner.classList.add("hidden");
       }
+    }
+
+    function handlePrescriptionFile(file) {
+      if (!file) return;
+      const previewUrl = URL.createObjectURL(file);
+      rxPreviewChip.innerHTML = `<img src="${previewUrl}" alt="Uploaded prescription preview" /><span>${escapeHtml(file.name)}</span>`;
+      rxPreviewChip.classList.remove("hidden");
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("language", selectedLanguage);
+      runAnalysisRequest("/api/analyze", formData);
+    }
+
+    rxInput.addEventListener("change", (e) => {
+      handlePrescriptionFile(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    uploadBox.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      uploadBox.classList.add("dragover");
+    });
+    uploadBox.addEventListener("dragleave", () => uploadBox.classList.remove("dragover"));
+    uploadBox.addEventListener("drop", (e) => {
+      e.preventDefault();
+      uploadBox.classList.remove("dragover");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handlePrescriptionFile(file);
+    });
+
+    sampleRxBtn.addEventListener("click", () => {
+      rxPreviewChip.innerHTML = `<span>Using bundled sample_rx.jpeg</span>`;
+      rxPreviewChip.classList.remove("hidden");
+      const formData = new FormData();
+      formData.append("language", selectedLanguage);
+      runAnalysisRequest("/api/analyze-sample", formData);
+    });
+
+    clearPlanBtn.addEventListener("click", () => {
+      medications = [];
+      takenMap = {};
+      localStorage.removeItem(STORAGE_PLAN_KEY);
+      localStorage.removeItem(STORAGE_TAKEN_KEY);
+      setupCards.innerHTML = "";
+      rxPreviewChip.classList.add("hidden");
+      enterPatientBar.classList.add("hidden");
+      clearPlanBtn.classList.add("hidden");
     });
 
     function renderSetupCards() {
-      setupCards.innerHTML = medications.map((m, idx) => `
-        <div class="setup-card" style="border-left-color:${m.card_color}">
-          <div class="setup-card-top">
-            <div class="setup-card-title">${m.medicine_name || "Medicine"}</div>
-            <span style="font-size:0.78rem;color:#64748B;">${(m.slots || []).join(", ")}</span>
-          </div>
-          <div class="setup-card-meta">
-            ${m.form || "tablet"} • Dose: ${m.pills_per_dose || 1} • ${m.food || "any"} ${m.duration_days ? "• " + m.duration_days + "d" : ""}
-          </div>
-          <div class="strip-upload-row">
-            <div class="strip-thumb" id="thumb-${m.id}">
-              ${m.strip_image_path ? `<img src="${m.strip_image_path}" />` : getFormSVG(m.form, 34, m.card_color)}
-            </div>
-            <label class="strip-btn">
-              Upload Strip Photo
-              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadStripPhoto('${m.id}', ${idx}, this)" />
-            </label>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    window.uploadStripPhoto = async (medId, idx, inputEl) => {
-      const file = inputEl.files[0];
-      if (!file) return;
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch(`/api/strip-photo/${medId}`, { method: "POST", body: fd });
-      if (res.ok) {
-        const data = await res.json();
-        medications[idx].strip_image_path = data.strip_image_path;
-        document.getElementById(`thumb-${medId}`).innerHTML = `<img src="${data.strip_image_path}" />`;
-      }
-    };
-
-    /* ---------------- 2. ZERO-WORD PATIENT MODE ---------------- */
-    enterPatientBtn.addEventListener("click", () => {
-      setupView.classList.add("hidden");
-      patientView.classList.remove("hidden");
-      renderPatientCards();
-    });
-
-    document.querySelectorAll(".slot-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeSlot = btn.dataset.slot;
-        renderPatientCards();
-      });
-    });
-
-    function renderPatientCards() {
-      const filtered = activeSlot === "all"
-        ? medications
-        : medications.filter(m => (m.slots || []).includes(activeSlot));
-
-      patientCards.innerHTML = filtered.map((m) => {
-        const color = m.card_color || "#2563EB";
-        const dotsCount = Math.min(Number(m.duration_days) || 0, 14);
-        const dotsHTML = dotsCount > 0
-          ? `<div class="duration-dots">${Array(dotsCount).fill(`<span class="dur-dot" style="background:${color}"></span>`).join("")}</div>`
-          : "";
-
+      setupCards.innerHTML = medications.map((m, idx) => {
+        const slotsText = (m.slots && m.slots.length) ? m.slots.join(", ") : "SOS / As needed";
+        const langBadge = m.language_native || m.language_name || "";
         return `
-          <div class="med-card" style="border-color:${color}">
-            <div class="med-card-band" style="background:${color}"></div>
-            <div class="med-photo-wrap">
-              ${m.strip_image_path
-                ? `<img src="${m.strip_image_path}" alt="" />`
-                : getFormSVG(m.form, 96, color)}
+          <div class="setup-card" style="border-left-color:${escapeHtml(m.card_color || "#2563EB")}">
+            <div class="setup-card-top">
+              <div>
+                <div class="setup-card-title">${escapeHtml(m.medicine_name || "Medicine")}</div>
+                <div class="setup-card-meta">
+                  <span class="meta-pill">${escapeHtml(m.form || "tablet")}</span>
+                  <span class="meta-pill">Dose: ${escapeHtml(m.pills_per_dose || 1)}</span>
+                  <span class="meta-pill">${escapeHtml((m.food || "any").replace(/_/g, " "))}</span>
+                  ${m.duration_days ? `<span class="meta-pill">${escapeHtml(m.duration_days)}d</span>` : ""}
+                  <span class="meta-pill">${escapeHtml(slotsText)}</span>
+                  ${langBadge ? `<span class="meta-pill">${escapeHtml(langBadge)}</span>` : ""}
+                </div>
+              </div>
+              <button type="button" class="remove-card-btn" onclick="removeMedication(${idx})" aria-label="Remove medicine">Remove</button>
             </div>
 
-            <div class="med-visual-row">
-              <!-- Repeated Pill / Spoon Icons -->
-              <div class="visual-box">
-                ${getDoseIconsSVG(m.form, m.pills_per_dose, color)}
-              </div>
-              <!-- Before Food (Empty Plate) vs After Food (Full Plate) -->
-              <div class="visual-box">
-                ${getFoodSVG(m.food)}
+            <div class="spoken-edit-box">
+              <textarea id="spoken-${idx}" aria-label="Spoken instruction text">${escapeHtml(m.spoken_instruction || "")}</textarea>
+              <div class="spoken-controls">
+                <button type="button" class="mini-btn" onclick="previewSetupAudio(${idx}, this)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+                  Play Audio
+                </button>
+                <button type="button" class="mini-btn primary" onclick="regenerateCardVoice(${idx}, this)">Update Voice</button>
               </div>
             </div>
 
-            ${dotsHTML}
-
-            <div class="speaker-wrap">
-              <button class="speaker-btn" style="background:${color}" onclick="playWithChime('${m.audio_path}', this)" aria-label="Play audio">
-                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FFFFFF"/>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                </svg>
-              </button>
+            <div class="strip-upload-row">
+              <div class="strip-thumb" id="thumb-${escapeHtml(m.id)}">
+                ${m.strip_image_path ? `<img src="${escapeHtml(m.strip_image_path)}" alt="Medicine strip" />` : getFormSVG(m.form, 34, m.card_color)}
+              </div>
+              <label class="strip-btn">
+                ${m.strip_image_path ? "Change Strip Photo" : "Upload Strip Photo"}
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadStripPhoto('${escapeHtml(m.id)}', ${idx}, this)" />
+              </label>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    /* ---------------- 3. WEB AUDIO CHIME + PLAYBACK ---------------- */
+    window.removeMedication = (idx) => {
+      medications.splice(idx, 1);
+      persistPlan();
+      renderSetupCards();
+      if (medications.length === 0) {
+        enterPatientBar.classList.add("hidden");
+        clearPlanBtn.classList.add("hidden");
+      }
+    };
+
+    window.previewSetupAudio = (idx, btnEl) => {
+      const m = medications[idx];
+      if (!m || !m.audio_path) {
+        alert("No audio file is available for this card yet.");
+        return;
+      }
+      playWithChime(m.audio_path, btnEl);
+    };
+
+    window.regenerateCardVoice = async (idx, btnEl) => {
+      const m = medications[idx];
+      const textarea = document.getElementById(`spoken-${idx}`);
+      const text = textarea ? textarea.value.trim() : "";
+      if (!m || !text) return;
+
+      const origText = btnEl.textContent;
+      btnEl.disabled = true;
+      btnEl.textContent = "Generating...";
+      try {
+        const res = await fetch("/api/regenerate-voice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            med_id: m.id,
+            text,
+            language: selectedLanguage,
+          }),
+        });
+        if (!res.ok) throw new Error("Could not regenerate voice");
+        const data = await res.json();
+        const lang = getSelectedLanguageObj();
+        medications[idx].spoken_instruction = text;
+        medications[idx].audio_path = data.audio_path;
+        medications[idx].language = lang.code;
+        medications[idx].language_name = lang.name;
+        medications[idx].language_native = lang.native_name;
+        persistPlan();
+        renderSetupCards();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btnEl.disabled = false;
+        btnEl.textContent = origText;
+      }
+    };
+
+    window.uploadStripPhoto = async (medId, idx, inputEl) => {
+      const file = inputEl.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(`/api/strip-photo/${encodeURIComponent(medId)}`, { method: "POST", body: fd });
+      if (res.ok) {
+        const data = await res.json();
+        medications[idx].strip_image_path = data.strip_image_path;
+        persistPlan();
+        renderSetupCards();
+      }
+    };
+
+    /* ---------------- 3. ZERO-WORD PATIENT MODE ---------------- */
+    enterPatientBtn.addEventListener("click", () => {
+      stopAllAudio();
+      setupView.classList.add("hidden");
+      patientView.classList.remove("hidden");
+      renderSlotPips();
+      renderPatientCards();
+    });
+
+    document.querySelectorAll(".slot-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopAllAudio();
+        document.querySelectorAll(".slot-btn").forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-pressed", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-pressed", "true");
+        activeSlot = btn.dataset.slot;
+        playTapTone(btn.dataset.slot);
+        renderPatientCards();
+      });
+    });
+
+    function getFilteredMedications() {
+      return activeSlot === "all"
+        ? medications
+        : medications.filter(m => (m.slots || []).includes(activeSlot));
+    }
+
+    function renderSlotPips() {
+      const slots = ["all", "morning", "afternoon", "evening", "night"];
+      slots.forEach(slot => {
+        const container = document.querySelector(`[data-pips="${slot}"]`);
+        if (!container) return;
+        const list = slot === "all"
+          ? medications
+          : medications.filter(m => (m.slots || []).includes(slot));
+        container.innerHTML = list.slice(0, 5).map(m =>
+          `<span class="slot-pip" style="background:${escapeHtml(m.card_color || "#2563EB")}"></span>`
+        ).join("");
+      });
+    }
+
+    function renderDurationDotsHTML(days, color) {
+      const total = Math.min(Math.max(Number(days) || 0, 0), 28);
+      if (!total) return "";
+      const rows = [];
+      for (let i = 0; i < total; i += 7) {
+        const count = Math.min(7, total - i);
+        rows.push(
+          `<div class="duration-week-row">${Array(count).fill(`<span class="dur-dot" style="background:${color}"></span>`).join("")}</div>`
+        );
+      }
+      return `<div class="duration-dots" aria-hidden="true">${rows.join("")}</div>`;
+    }
+
+    function isTakenKey(medId) {
+      return `${activeSlot}:${medId}`;
+    }
+
+    function renderPatientCards() {
+      const filtered = getFilteredMedications();
+
+      if (filtered.length === 0) {
+        patientCards.innerHTML = `
+          <div class="empty-slot-state" aria-label="No medicines for this time">
+            <svg width="78" height="78" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" fill="#DCFCE7" stroke="#16A34A"/>
+              <polyline points="8 12 11 15 16 9"/>
+            </svg>
+          </div>
+        `;
+        return;
+      }
+
+      patientCards.innerHTML = filtered.map((m) => {
+        const color = escapeHtml(m.card_color || "#2563EB");
+        const taken = Boolean(takenMap[isTakenKey(m.id)]);
+        const isSOS = !m.slots || m.slots.length === 0;
+        const safeAudio = escapeHtml(m.audio_path || "");
+        const safeImg = escapeHtml(m.strip_image_path || "");
+
+        return `
+          <article class="med-card ${taken ? "taken" : ""}" id="pcard-${escapeHtml(m.id)}" style="border-color:${color}">
+            <div class="med-card-band" style="background:${color}"></div>
+
+            ${isSOS ? `
+              <div class="sos-badge" aria-label="Take only when needed">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </div>
+            ` : ""}
+
+            ${taken ? `
+              <div class="taken-stamp" aria-label="Taken">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+            ` : ""}
+
+            <div class="med-photo-wrap" onclick="${safeImg ? `openLightbox('${safeImg}')` : `triggerCardSpeaker('${escapeHtml(m.id)}')`}">
+              ${safeImg
+                ? `<img src="${safeImg}" alt="Medicine strip" />
+                   <span class="zoom-hint" aria-hidden="true">
+                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                   </span>`
+                : getFormSVG(m.form, 102, color)}
+            </div>
+
+            <div class="med-visual-row">
+              <div class="visual-box" role="button" tabindex="0" aria-label="Listen to dose" onclick="triggerCardSpeaker('${escapeHtml(m.id)}')">
+                ${getDoseIconsSVG(m.form, m.pills_per_dose, color)}
+              </div>
+              <div class="visual-box" role="button" tabindex="0" aria-label="Listen to meal timing" onclick="triggerCardSpeaker('${escapeHtml(m.id)}')">
+                ${getFoodSVG(m.food)}
+              </div>
+            </div>
+
+            ${renderDurationDotsHTML(m.duration_days, color)}
+
+            <div class="card-actions-wrap">
+              <button class="speaker-btn" id="spk-${escapeHtml(m.id)}" type="button" style="background:${color}" onclick="playWithChime('${safeAudio}', this, '${escapeHtml(m.id)}')" aria-label="Play spoken instruction">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FFFFFF"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </button>
+
+              <button class="taken-btn ${taken ? "checked" : ""}" type="button" onclick="toggleTaken('${escapeHtml(m.id)}')" aria-label="${taken ? "Mark as not taken" : "Mark as taken"}" aria-pressed="${taken}">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.triggerCardSpeaker = (medId) => {
+      const btn = document.getElementById(`spk-${medId}`);
+      if (btn) btn.click();
+    };
+
+    window.toggleTaken = (medId) => {
+      const key = isTakenKey(medId);
+      takenMap[key] = !takenMap[key];
+      persistTaken();
+      if (takenMap[key]) {
+        playTapTone("done");
+        if (navigator.vibrate) navigator.vibrate(40);
+      }
+      renderPatientCards();
+    };
+
+    window.openLightbox = (src) => {
+      lightboxImg.src = src;
+      photoLightbox.classList.remove("hidden");
+    };
+
+    document.getElementById("closeLightboxBtn").onclick = () => photoLightbox.classList.add("hidden");
+    photoLightbox.addEventListener("click", (e) => {
+      if (e.target === photoLightbox) photoLightbox.classList.add("hidden");
+    });
+
+    /* ---------------- 4. WEB AUDIO CHIME + PLAYBACK ---------------- */
+    function playTapTone(kind) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const freqs = kind === "done" ? [587.33, 880] : [440];
+      freqs.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+        gain.gain.setValueAtTime(0.001, now + i * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.09 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.09);
+        osc.stop(now + i * 0.09 + 0.24);
+      });
+    }
+
     function playGentleChime() {
       return new Promise((resolve) => {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -708,29 +1763,84 @@
       });
     }
 
-    window.playWithChime = async (audioUrl, btnEl) => {
+    function stopAllAudio() {
+      playAllActive = false;
+      playAllBtn.classList.remove("playing");
       if (currentAudio) {
         currentAudio.pause();
         currentAudio = null;
       }
-      if (activeSpeakerBtn) activeSpeakerBtn.classList.remove("playing");
+      if (activeSpeakerBtn) {
+        activeSpeakerBtn.classList.remove("playing");
+        activeSpeakerBtn = null;
+      }
+      document.querySelectorAll(".med-card.speaking-now").forEach(el => el.classList.remove("speaking-now"));
+    }
 
-      btnEl.classList.add("playing");
-      activeSpeakerBtn = btnEl;
+    window.playWithChime = async (audioUrl, btnEl, medId = null) => {
+      stopAllAudio();
+      if (btnEl) {
+        btnEl.classList.add("playing");
+        activeSpeakerBtn = btnEl;
+      }
+      if (medId) {
+        const card = document.getElementById(`pcard-${medId}`);
+        if (card) card.classList.add("speaking-now");
+      }
 
       await playGentleChime();
       if (!audioUrl) {
-        btnEl.classList.remove("playing");
+        stopAllAudio();
         return;
       }
 
-      currentAudio = new Audio(audioUrl);
-      currentAudio.onended = () => btnEl.classList.remove("playing");
-      currentAudio.onerror = () => btnEl.classList.remove("playing");
-      currentAudio.play().catch(() => btnEl.classList.remove("playing"));
+      await playAudioFile(audioUrl);
+      stopAllAudio();
     };
 
-    /* ---------------- 4. 2-SECOND LONG-PRESS LOCK ---------------- */
+    function playAudioFile(audioUrl) {
+      return new Promise((resolve) => {
+        currentAudio = new Audio(audioUrl);
+        currentAudio.onended = resolve;
+        currentAudio.onerror = resolve;
+        currentAudio.play().catch(resolve);
+      });
+    }
+
+    playAllBtn.addEventListener("click", async () => {
+      if (playAllActive) {
+        stopAllAudio();
+        return;
+      }
+      const list = getFilteredMedications().filter(m => m.audio_path);
+      if (list.length === 0) return;
+
+      stopAllAudio();
+      playAllActive = true;
+      playAllBtn.classList.add("playing");
+
+      for (const m of list) {
+        if (!playAllActive) break;
+        const card = document.getElementById(`pcard-${m.id}`);
+        const btn = document.getElementById(`spk-${m.id}`);
+        if (card) {
+          card.classList.add("speaking-now");
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (btn) btn.classList.add("playing");
+
+        await playGentleChime();
+        if (!playAllActive) break;
+        await playAudioFile(m.audio_path);
+
+        if (card) card.classList.remove("speaking-now");
+        if (btn) btn.classList.remove("playing");
+      }
+
+      stopAllAudio();
+    });
+
+    /* ---------------- 5. 2-SECOND LONG-PRESS LOCK ---------------- */
     const lockBtn = document.getElementById("lockBtn");
     let holdTimer = null;
 
@@ -739,6 +1849,7 @@
       lockBtn.classList.add("holding");
       holdTimer = setTimeout(() => {
         lockBtn.classList.remove("holding");
+        if (navigator.vibrate) navigator.vibrate([40, 40, 60]);
         openVerifyDrawer();
       }, 2000);
     }
@@ -754,24 +1865,31 @@
     lockBtn.addEventListener("pointercancel", cancelHold);
 
     function openVerifyDrawer() {
+      stopAllAudio();
       verifyList.innerHTML = medications.map(m => `
         <div class="verify-item">
-          <strong>${m.medicine_name}</strong>
-          <code>${m.raw_text || ""}</code>
-          <div>${m.spoken_instruction || ""}</div>
+          <strong>${escapeHtml(m.medicine_name)}</strong>
+          <code>${escapeHtml(m.raw_text || "")}</code>
+          <div>${escapeHtml(m.spoken_instruction || "")}</div>
         </div>
       `).join("");
       verifyDrawer.classList.remove("hidden");
     }
 
     document.getElementById("closeDrawerBtn").onclick = () => verifyDrawer.classList.add("hidden");
+    document.getElementById("resetTakenBtn").onclick = () => {
+      takenMap = {};
+      persistTaken();
+      verifyDrawer.classList.add("hidden");
+      renderPatientCards();
+    };
     document.getElementById("backToSetupBtn").onclick = () => {
       verifyDrawer.classList.add("hidden");
       patientView.classList.add("hidden");
       setupView.classList.remove("hidden");
     };
 
-    /* ---------------- 5. UNIVERSAL ZERO-WORD SVG ICONS ---------------- */
+    /* ---------------- 6. UNIVERSAL ZERO-WORD SVG ICONS ---------------- */
     function getFormSVG(form, size, color) {
       if (form === "syrup") {
         return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><rect x="7" y="6" width="10" height="15" rx="3"/><path d="M9 3h6v3H9z"/><path d="M7 13h10"/></svg>`;
@@ -780,7 +1898,10 @@
         return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-35 12 12)"/><line x1="9.5" y1="8.5" x2="14.5" y2="15.5"/></svg>`;
       }
       if (form === "drops") {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" opacity="0.85"><path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z"/></svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" opacity="0.9"><path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z"/></svg>`;
+      }
+      if (form === "ointment") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><path d="M6 18L16 8l3 3-10 10H6v-3z"/><path d="M14 6l4-2 2 2-2 4"/></svg>`;
       }
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`;
     }
@@ -789,36 +1910,70 @@
       const count = Math.max(0.5, Number(dose) || 1);
       const full = Math.floor(count);
       const hasHalf = count % 1 !== 0;
-      const isLiquid = form === "syrup";
       let html = "";
 
       for (let i = 0; i < Math.min(full, 6); i++) {
-        html += isLiquid
-          ? `<svg width="30" height="30" viewBox="0 0 24 24" fill="${color}"><path d="M12 2a4 5 0 0 1 0 10v10h-2V12a4 5 0 0 1 2-10z"/></svg>`
-          : `<svg width="30" height="30" viewBox="0 0 24 24" fill="${color}"><circle cx="12" cy="12" r="9"/><line x1="6" y1="12" x2="18" y2="12" stroke="#fff" stroke-width="2"/></svg>`;
+        if (form === "syrup") {
+          html += `<svg width="34" height="34" viewBox="0 0 24 24" fill="${color}"><path d="M12 2a4 5 0 0 1 0 10v10h-2V12a4 5 0 0 1 2-10z"/></svg>`;
+        } else if (form === "capsule") {
+          html += `<svg width="34" height="34" viewBox="0 0 24 24"><g transform="rotate(-35 12 12)"><rect x="3" y="8" width="18" height="8" rx="4" fill="none" stroke="${color}" stroke-width="2"/><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="${color}"/></g></svg>`;
+        } else if (form === "drops") {
+          html += `<svg width="30" height="30" viewBox="0 0 24 24" fill="${color}"><path d="M12 3C12 3 7 9.5 7 14a5 5 0 0 0 10 0c0-4.5-5-11-5-11z"/></svg>`;
+        } else {
+          html += `<svg width="34" height="34" viewBox="0 0 24 24" fill="${color}"><circle cx="12" cy="12" r="9"/><line x1="6" y1="12" x2="18" y2="12" stroke="#fff" stroke-width="2.2"/></svg>`;
+        }
       }
       if (hasHalf) {
-        html += `<svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18z" fill="${color}"/><circle cx="12" cy="12" r="9" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="3 2"/></svg>`;
+        html += `<svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18z" fill="${color}"/><circle cx="12" cy="12" r="9" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="3 2"/></svg>`;
       }
       return html;
     }
 
     function getFoodSVG(food) {
+      // Unambiguous step-by-step pictograms:
+      // before_food: [Pill] -> [Steaming Bowl]
+      // after_food:  [Steaming Bowl] -> [Pill]
+      // with_food:   [Steaming Bowl + Pill]
+      // any:         [Clock + Pill]
+      const bowl = `
+        <g>
+          <path d="M6 18c0 5 4 9 10 9s10-4 10-9H6z" fill="#16A34A"/>
+          <path d="M6 18h20" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M11 10c-1 2 1 3 0 5M16 9c-1 2 1 3 0 5M21 10c-1 2 1 3 0 5" stroke="#EA580C" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        </g>`;
+      const pill = `<circle cx="12" cy="18" r="6.5" fill="#2563EB"/><line x1="7.5" y1="18" x2="16.5" y2="18" stroke="#FFFFFF" stroke-width="2"/>`;
+      const arrow = `<path d="M2 18h10M9 14l4 4-4 4" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+
       if (food === "before_food") {
-        // Empty plate (dashed inner ring)
-        return `<svg width="52" height="52" viewBox="0 0 48 48" fill="none">
-          <circle cx="24" cy="24" r="18" stroke="#EA580C" stroke-width="3.5" fill="#FFF7ED"/>
-          <circle cx="24" cy="24" r="11" stroke="#EA580C" stroke-width="2" stroke-dasharray="4 4"/>
+        return `<svg width="104" height="44" viewBox="0 0 84 34" aria-label="Before food">
+          <g transform="translate(2,0)">${pill}</g>
+          <g transform="translate(29,0)">${arrow}</g>
+          <g transform="translate(46,0)">${bowl}</g>
         </svg>`;
       }
-      // Full plate (after_food / with_food)
-      return `<svg width="52" height="52" viewBox="0 0 48 48" fill="none">
-        <circle cx="24" cy="24" r="18" stroke="#16A34A" stroke-width="3.5" fill="#F0FDF4"/>
-        <circle cx="20" cy="22" r="5" fill="#16A34A"/>
-        <circle cx="29" cy="21" r="4.5" fill="#F59E0B"/>
-        <circle cx="25" cy="29" r="4.5" fill="#EF4444"/>
+      if (food === "after_food") {
+        return `<svg width="104" height="44" viewBox="0 0 84 34" aria-label="After food">
+          <g transform="translate(0,0)">${bowl}</g>
+          <g transform="translate(35,0)">${arrow}</g>
+          <g transform="translate(55,0)">${pill}</g>
+        </svg>`;
+      }
+      if (food === "with_food") {
+        return `<svg width="92" height="44" viewBox="0 0 74 34" aria-label="With food">
+          <g transform="translate(2,0)">${bowl}</g>
+          <path d="M36 18h8M40 14v8" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"/>
+          <g transform="translate(48,0)">${pill}</g>
+        </svg>`;
+      }
+      return `<svg width="86" height="44" viewBox="0 0 68 34" aria-label="Anytime">
+        <circle cx="18" cy="17" r="11" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5"/>
+        <path d="M18 11v6l4 2" stroke="#1D4ED8" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+        <g transform="translate(36,-1)">${pill}</g>
       </svg>`;
     }
+
+    initLanguages();
+    loadSavedState();
   </script>
 </body>
 </html>
