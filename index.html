@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Zero-Word Medication Plan</title>
+  <style>
+    :root {
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --green: #16A34A;
+      --radius: 22px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0F172A;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    /* Mobile App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= SETUP / CAREGIVER VIEW ================= */
+    .setup-header {
+      background: var(--surface);
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .setup-header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .setup-header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .setup-body {
+      padding: 16px;
+      flex: 1;
+      padding-bottom: 104px;
+    }
+
+    .upload-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 2px dashed #94A3B8;
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .upload-box:active { background: #F8FAFC; border-color: #2563EB; }
+
+    .upload-btn {
+      background: #2563EB;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .loading-pill {
+      margin-top: 16px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .setup-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 14px;
+      border-left: 6px solid #2563EB;
+      box-shadow: var(--shadow);
+    }
+
+    .setup-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .setup-card-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .setup-card-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .strip-upload-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .strip-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .strip-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .strip-btn {
+      flex: 1;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* Floating Green Checkmark to Enter Patient Mode */
+    .enter-patient-bar {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 75%, transparent);
+      display: flex;
+      justify-content: center;
+      z-index: 30;
+    }
+
+    .enter-patient-btn {
+      width: 100%;
+      height: 64px;
+      border: none;
+      border-radius: 20px;
+      background: var(--green);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(22, 163, 74, 0.35);
+      cursor: pointer;
+    }
+
+    .enter-patient-btn:active { transform: scale(0.98); }
+
+    /* ================= ZERO-WORD PATIENT VIEW ================= */
+    .patient-topbar {
+      background: var(--surface);
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slot-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      flex: 1;
+    }
+
+    .slot-btn {
+      height: 54px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background: #F1F5F9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .slot-btn.active {
+      background: #0F172A;
+      border-color: #0F172A;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }
+
+    /* 2-Second Long-Press Lock Button */
+    .lock-btn {
+      width: 46px;
+      height: 54px;
+      border-radius: 16px;
+      border: none;
+      background: #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lock-progress {
+      position: absolute;
+      inset: 0;
+      background: rgba(37, 99, 235, 0.35);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform 0s linear;
+    }
+
+    .lock-btn.holding .lock-progress {
+      transform: scaleY(1);
+      transition: transform 2s linear;
+    }
+
+    .patient-cards {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-bottom: 36px;
+    }
+
+    .med-card {
+      background: var(--surface);
+      border-radius: 26px;
+      border: 4px solid #2563EB;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .med-card-band {
+      height: 14px;
+      width: 100%;
+    }
+
+    .med-photo-wrap {
+      width: 100%;
+      height: 190px;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .med-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .med-visual-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px 16px 10px;
+    }
+
+    .visual-box {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 18px;
+      min-height: 76px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Duration Dots (Zero numbers!) */
+    .duration-dots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 6px 16px 12px;
+    }
+
+    .dur-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      opacity: 0.85;
+    }
+
+    /* Giant Pulsing Speaker Button */
+    .speaker-wrap {
+      padding: 6px 16px 18px;
+    }
+
+    .speaker-btn {
+      width: 100%;
+      height: 74px;
+      border: none;
+      border-radius: 20px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      animation: gentlePulse 2.4s infinite;
+    }
+
+    .speaker-btn.playing {
+      animation: activePulse 0.75s infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.018); }
+    }
+
+    @keyframes activePulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.04); filter: brightness(1.15); }
+    }
+
+    /* ================= HIDDEN CAREGIVER / JUDGE DRAWER ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82dvh;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .drawer-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .drawer-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .drawer-btn.primary { background: #2563EB; color: #fff; }
+    .drawer-btn.secondary { background: #E2E8F0; color: var(--text); }
+
+    .verify-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+    }
+
+    .verify-item code {
+      display: block;
+      background: #F1F5F9;
+      padding: 6px 8px;
+      border-radius: 8px;
+      margin: 6px 0;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== 1. SETUP / CAREGIVER VIEW ==================== -->
+    <section id="setupView">
+      <div class="setup-header">
+        <h1>Caregiver Setup</h1>
+        <p>Upload prescription photo, attach strip photos, then lock into Patient Mode.</p>
+      </div>
+
+      <div class="setup-body">
+        <label class="upload-box" for="rxInput">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span class="upload-btn">Upload Prescription Photo</span>
+          <input id="rxInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+
+        <div id="loadingBanner" class="loading-pill hidden">
+          Analyzing prescription & generating Tamil audio...
+        </div>
+
+        <div id="setupCards"></div>
+      </div>
+
+      <div id="enterPatientBar" class="enter-patient-bar hidden">
+        <button id="enterPatientBtn" class="enter-patient-btn" aria-label="Enter Patient Mode">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ZERO-WORD PATIENT VIEW ==================== -->
+    <section id="patientView" class="hidden">
+      <div class="patient-topbar">
+        <div class="slot-tabs" id="slotTabs">
+          <!-- ALL -->
+          <button class="slot-btn active" data-slot="all" aria-label="All">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>
+              <rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
+            </svg>
+          </button>
+          <!-- MORNING (Sunrise) -->
+          <button class="slot-btn" data-slot="morning" aria-label="Morning">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 2v4M4.93 10.93l1.41 1.41M2 18h20M19.07 10.93l-1.41 1.41M6 18a6 6 0 0 1 12 0"/>
+            </svg>
+          </button>
+          <!-- AFTERNOON (High Sun) -->
+          <button class="slot-btn" data-slot="afternoon" aria-label="Afternoon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="#F59E0B" stroke="#D97706" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+          </button>
+          <!-- EVENING (Sunset) -->
+          <button class="slot-btn" data-slot="evening" aria-label="Evening">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9333EA" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 10V4M9 7l3 3 3-3M2 18h20M6 18a6 6 0 0 1 12 0"/>
+            </svg>
+          </button>
+          <!-- NIGHT (Moon) -->
+          <button class="slot-btn" data-slot="night" aria-label="Night">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#4F46E5" stroke="#4F46E5" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 2-Second Long-Press Lock Button -->
+        <button id="lockBtn" class="lock-btn" aria-label="Hold 2 seconds to unlock">
+          <div class="lock-progress"></div>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.2" style="position:relative;z-index:2;">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="patientCards" class="patient-cards"></div>
+    </section>
+
+    <!-- ==================== 3. HIDDEN DOCTOR / JUDGE DRAWER ==================== -->
+    <div id="verifyDrawer" class="drawer-backdrop hidden">
+      <div class="drawer">
+        <h2 style="margin:0 0 12px;font-size:1.1rem;">Doctor / Judge Verification</h2>
+        <div class="drawer-actions">
+          <button id="backToSetupBtn" class="drawer-btn primary">Return to Setup</button>
+          <button id="closeDrawerBtn" class="drawer-btn secondary">Close</button>
+        </div>
+        <div id="verifyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let medications = [];
+    let activeSlot = "all";
+    let currentAudio = null;
+    let activeSpeakerBtn = null;
+
+    const setupView = document.getElementById("setupView");
+    const patientView = document.getElementById("patientView");
+    const rxInput = document.getElementById("rxInput");
+    const loadingBanner = document.getElementById("loadingBanner");
+    const setupCards = document.getElementById("setupCards");
+    const enterPatientBar = document.getElementById("enterPatientBar");
+    const enterPatientBtn = document.getElementById("enterPatientBtn");
+    const patientCards = document.getElementById("patientCards");
+    const verifyDrawer = document.getElementById("verifyDrawer");
+    const verifyList = document.getElementById("verifyList");
+
+    /* ---------------- 1. PRESCRIPTION UPLOAD ---------------- */
+    rxInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      loadingBanner.classList.remove("hidden");
+      setupCards.innerHTML = "";
+      enterPatientBar.classList.add("hidden");
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch("/api/analyze", { method: "POST", body: formData });
+        if (!res.ok) throw new Error("Analysis failed");
+        medications = await res.json();
+        renderSetupCards();
+        if (medications.length > 0) enterPatientBar.classList.remove("hidden");
+      } catch (err) {
+        alert("Could not analyze prescription: " + err.message);
+      } finally {
+        loadingBanner.classList.add("hidden");
+      }
+    });
+
+    function renderSetupCards() {
+      setupCards.innerHTML = medications.map((m, idx) => `
+        <div class="setup-card" style="border-left-color:${m.card_color}">
+          <div class="setup-card-top">
+            <div class="setup-card-title">${m.medicine_name || "Medicine"}</div>
+            <span style="font-size:0.78rem;color:#64748B;">${(m.slots || []).join(", ")}</span>
+          </div>
+          <div class="setup-card-meta">
+            ${m.form || "tablet"} • Dose: ${m.pills_per_dose || 1} • ${m.food || "any"} ${m.duration_days ? "• " + m.duration_days + "d" : ""}
+          </div>
+          <div class="strip-upload-row">
+            <div class="strip-thumb" id="thumb-${m.id}">
+              ${m.strip_image_path ? `<img src="${m.strip_image_path}" />` : getFormSVG(m.form, 34, m.card_color)}
+            </div>
+            <label class="strip-btn">
+              Upload Strip Photo
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="uploadStripPhoto('${m.id}', ${idx}, this)" />
+            </label>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.uploadStripPhoto = async (medId, idx, inputEl) => {
+      const file = inputEl.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(`/api/strip-photo/${medId}`, { method: "POST", body: fd });
+      if (res.ok) {
+        const data = await res.json();
+        medications[idx].strip_image_path = data.strip_image_path;
+        document.getElementById(`thumb-${medId}`).innerHTML = `<img src="${data.strip_image_path}" />`;
+      }
+    };
+
+    /* ---------------- 2. ZERO-WORD PATIENT MODE ---------------- */
+    enterPatientBtn.addEventListener("click", () => {
+      setupView.classList.add("hidden");
+      patientView.classList.remove("hidden");
+      renderPatientCards();
+    });
+
+    document.querySelectorAll(".slot-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeSlot = btn.dataset.slot;
+        renderPatientCards();
+      });
+    });
+
+    function renderPatientCards() {
+      const filtered = activeSlot === "all"
+        ? medications
+        : medications.filter(m => (m.slots || []).includes(activeSlot));
+
+      patientCards.innerHTML = filtered.map((m) => {
+        const color = m.card_color || "#2563EB";
+        const dotsCount = Math.min(Number(m.duration_days) || 0, 14);
+        const dotsHTML = dotsCount > 0
+          ? `<div class="duration-dots">${Array(dotsCount).fill(`<span class="dur-dot" style="background:${color}"></span>`).join("")}</div>`
+          : "";
+
+        return `
+          <div class="med-card" style="border-color:${color}">
+            <div class="med-card-band" style="background:${color}"></div>
+            <div class="med-photo-wrap">
+              ${m.strip_image_path
+                ? `<img src="${m.strip_image_path}" alt="" />`
+                : getFormSVG(m.form, 96, color)}
+            </div>
+
+            <div class="med-visual-row">
+              <!-- Repeated Pill / Spoon Icons -->
+              <div class="visual-box">
+                ${getDoseIconsSVG(m.form, m.pills_per_dose, color)}
+              </div>
+              <!-- Before Food (Empty Plate) vs After Food (Full Plate) -->
+              <div class="visual-box">
+                ${getFoodSVG(m.food)}
+              </div>
+            </div>
+
+            ${dotsHTML}
+
+            <div class="speaker-wrap">
+              <button class="speaker-btn" style="background:${color}" onclick="playWithChime('${m.audio_path}', this)" aria-label="Play audio">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FFFFFF"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* ---------------- 3. WEB AUDIO CHIME + PLAYBACK ---------------- */
+    function playGentleChime() {
+      return new Promise((resolve) => {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return resolve();
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.36);
+        });
+        setTimeout(resolve, 420);
+      });
+    }
+
+    window.playWithChime = async (audioUrl, btnEl) => {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      if (activeSpeakerBtn) activeSpeakerBtn.classList.remove("playing");
+
+      btnEl.classList.add("playing");
+      activeSpeakerBtn = btnEl;
+
+      await playGentleChime();
+      if (!audioUrl) {
+        btnEl.classList.remove("playing");
+        return;
+      }
+
+      currentAudio = new Audio(audioUrl);
+      currentAudio.onended = () => btnEl.classList.remove("playing");
+      currentAudio.onerror = () => btnEl.classList.remove("playing");
+      currentAudio.play().catch(() => btnEl.classList.remove("playing"));
+    };
+
+    /* ---------------- 4. 2-SECOND LONG-PRESS LOCK ---------------- */
+    const lockBtn = document.getElementById("lockBtn");
+    let holdTimer = null;
+
+    function startHold(e) {
+      e.preventDefault();
+      lockBtn.classList.add("holding");
+      holdTimer = setTimeout(() => {
+        lockBtn.classList.remove("holding");
+        openVerifyDrawer();
+      }, 2000);
+    }
+
+    function cancelHold() {
+      clearTimeout(holdTimer);
+      lockBtn.classList.remove("holding");
+    }
+
+    lockBtn.addEventListener("pointerdown", startHold);
+    lockBtn.addEventListener("pointerup", cancelHold);
+    lockBtn.addEventListener("pointerleave", cancelHold);
+    lockBtn.addEventListener("pointercancel", cancelHold);
+
+    function openVerifyDrawer() {
+      verifyList.innerHTML = medications.map(m => `
+        <div class="verify-item">
+          <strong>${m.medicine_name}</strong>
+          <code>${m.raw_text || ""}</code>
+          <div>${m.spoken_instruction || ""}</div>
+        </div>
+      `).join("");
+      verifyDrawer.classList.remove("hidden");
+    }
+
+    document.getElementById("closeDrawerBtn").onclick = () => verifyDrawer.classList.add("hidden");
+    document.getElementById("backToSetupBtn").onclick = () => {
+      verifyDrawer.classList.add("hidden");
+      patientView.classList.add("hidden");
+      setupView.classList.remove("hidden");
+    };
+
+    /* ---------------- 5. UNIVERSAL ZERO-WORD SVG ICONS ---------------- */
+    function getFormSVG(form, size, color) {
+      if (form === "syrup") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><rect x="7" y="6" width="10" height="15" rx="3"/><path d="M9 3h6v3H9z"/><path d="M7 13h10"/></svg>`;
+      }
+      if (form === "capsule") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2"><rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-35 12 12)"/><line x1="9.5" y1="8.5" x2="14.5" y2="15.5"/></svg>`;
+      }
+      if (form === "drops") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" opacity="0.85"><path d="M12 2.5C12 2.5 6 9.5 6 14a6 6 0 0 0 12 0c0-4.5-6-11.5-6-11.5z"/></svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`;
+    }
+
+    function getDoseIconsSVG(form, dose, color) {
+      const count = Math.max(0.5, Number(dose) || 1);
+      const full = Math.floor(count);
+      const hasHalf = count % 1 !== 0;
+      const isLiquid = form === "syrup";
+      let html = "";
+
+      for (let i = 0; i < Math.min(full, 6); i++) {
+        html += isLiquid
+          ? `<svg width="30" height="30" viewBox="0 0 24 24" fill="${color}"><path d="M12 2a4 5 0 0 1 0 10v10h-2V12a4 5 0 0 1 2-10z"/></svg>`
+          : `<svg width="30" height="30" viewBox="0 0 24 24" fill="${color}"><circle cx="12" cy="12" r="9"/><line x1="6" y1="12" x2="18" y2="12" stroke="#fff" stroke-width="2"/></svg>`;
+      }
+      if (hasHalf) {
+        html += `<svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18z" fill="${color}"/><circle cx="12" cy="12" r="9" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="3 2"/></svg>`;
+      }
+      return html;
+    }
+
+    function getFoodSVG(food) {
+      if (food === "before_food") {
+        // Empty plate (dashed inner ring)
+        return `<svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="18" stroke="#EA580C" stroke-width="3.5" fill="#FFF7ED"/>
+          <circle cx="24" cy="24" r="11" stroke="#EA580C" stroke-width="2" stroke-dasharray="4 4"/>
+        </svg>`;
+      }
+      // Full plate (after_food / with_food)
+      return `<svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="18" stroke="#16A34A" stroke-width="3.5" fill="#F0FDF4"/>
+        <circle cx="20" cy="22" r="5" fill="#16A34A"/>
+        <circle cx="29" cy="21" r="4.5" fill="#F59E0B"/>
+        <circle cx="25" cy="29" r="4.5" fill="#EF4444"/>
+      </svg>`;
+    }
+  </script>
+</body>
+</html>

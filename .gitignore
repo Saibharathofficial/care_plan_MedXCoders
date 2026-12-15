@@ -1,0 +1,16 @@
+# Environment & secrets
+.env
+
+# Python virtual environment & bytecode
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated runtime artifacts
+audio/*.mp3
+uploads/*
+
+# OS files
+.DS_Store
+Thumbs.db
